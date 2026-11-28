@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { parseId } from "../lib/input.js";
 
 const userSchema = {
   body: yup.object({
@@ -28,7 +29,13 @@ export default async (app, _opts) => {
 
   // Просмотр конкретного пользователя
   app.get("/users/:id", { name: "user" }, async (req, res) => {
-    const { rows } = await db.query("SELECT * FROM users WHERE id = $1", [req.params.id]);
+    const userId = parseId(req.params.id);
+
+    if (userId === null) {
+      return res.code(404).send("User not found");
+    }
+
+    const { rows } = await db.query("SELECT * FROM users WHERE id = $1", [userId]);
     const user = rows[0];
 
     if (!user) {
@@ -59,7 +66,13 @@ export default async (app, _opts) => {
 
   // Форма редактирования пользователя
   app.get("/users/:id/edit", { name: "editUser" }, async (req, res) => {
-    const { rows } = await db.query("SELECT * FROM users WHERE id = $1", [req.params.id]);
+    const userId = parseId(req.params.id);
+
+    if (userId === null) {
+      return res.code(404).send("User not found");
+    }
+
+    const { rows } = await db.query("SELECT * FROM users WHERE id = $1", [userId]);
     const user = rows[0];
 
     if (!user) {
@@ -71,28 +84,99 @@ export default async (app, _opts) => {
 
   // Обновление пользователя
   app.patch("/users/:id", { attachValidation: true, schema: userSchema }, async (req, res) => {
-    const { id } = req.params;
+    const userId = parseId(req.params.id);
+
+    if (userId === null) {
+      return res.code(404).send("User not found");
+    }
+
     const { name, email, password } = req.body;
 
     if (req.validationError) {
       req.flash("warning", req.validationError.message);
-      return res.view("users/edit", { user: { id, name, email }, flash: res.flash() });
+      return res.view("users/edit", { user: { id: userId, name, email }, flash: res.flash() });
     }
 
-    await db.query("UPDATE users SET name = $1, email = $2, password = $3 WHERE id = $4", [
-      name,
-      email,
-      password,
-      id,
-    ]);
+    const { rows } = await db.query(
+      "UPDATE users SET name = $1, email = $2, password = $3 WHERE id = $4 RETURNING id",
+      [name, email, password, userId],
+    );
+
+    if (rows.length === 0) {
+      return res.code(404).send("User not found");
+    }
 
     req.flash("success", "Пользователь успешно отредактирован");
     return res.redirect(app.reverse("users"));
   });
 
+  // Страница подтверждения удаления
+  app.get("/users/:id/delete", { name: "deleteUser" }, async (req, res) => {
+    const userId = parseId(req.params.id);
+
+    if (userId === null) {
+      return res.code(404).send("User not found");
+    }
+
+    const { rows } = await db.query("SELECT * FROM users WHERE id = $1", [userId]);
+    const user = rows[0];
+
+    if (!user) {
+      return res.code(404).send("User not found");
+    }
+
+    const { rows: counts } = await db.query(
+      "SELECT COUNT(*)::int AS count FROM enrollments WHERE user_id = $1",
+      [userId],
+    );
+
+    return res.view("users/delete", {
+      user,
+      enrollmentsCount: counts[0].count,
+      flash: res.flash(),
+    });
+  });
+
   // Удаление пользователя
   app.delete("/users/:id", async (req, res) => {
-    await db.query("DELETE FROM users WHERE id = $1", [req.params.id]);
+    const userId = parseId(req.params.id);
+
+    if (userId === null) {
+      return res.code(404).send("User not found");
+    }
+
+    // Блокировка строки пользователя не даёт записи появиться между проверкой и удалением.
+    const outcome = await db.transaction(async (tx) => {
+      const { rows: locked } = await tx.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [
+        userId,
+      ]);
+
+      if (locked.length === 0) {
+        return "missing";
+      }
+
+      const { rows: counts } = await tx.query(
+        "SELECT COUNT(*)::int AS count FROM enrollments WHERE user_id = $1",
+        [userId],
+      );
+
+      if (counts[0].count > 0) {
+        return "has-enrollments";
+      }
+
+      await tx.query("DELETE FROM users WHERE id = $1", [userId]);
+      return "deleted";
+    });
+
+    if (outcome === "missing") {
+      req.flash("warning", "Пользователь не найден");
+      return res.redirect(app.reverse("users"));
+    }
+
+    if (outcome === "has-enrollments") {
+      req.flash("warning", "Нельзя удалить пользователя, который записан на курсы");
+      return res.redirect(app.reverse("users"));
+    }
 
     req.flash("success", "Пользователь успешно удален");
     return res.redirect(app.reverse("users"));

@@ -1,0 +1,17 @@
+<% layout("../layouts/index", { header: "Новый преподаватель", section: "teachers" }) %>
+<form class="card max-w-xl space-y-5" action="<%= it.route('teachers') %>" method="post">
+  <div>
+    <label class="label" for="name">Имя</label>
+    <input class="field" id="name" name="name" value="<%= it.name ?? '' %>">
+  </div>
+
+  <div>
+    <label class="label" for="email">Емейл</label>
+    <input class="field" id="email" name="email" value="<%= it.email ?? '' %>">
+  </div>
+
+  <div class="flex flex-wrap gap-3">
+    <button class="btn btn-primary" type="submit">Создать</button>
+    <a class="btn btn-ghost" href="<%= it.route('teachers') %>">Отмена</a>
+  </div>
+</form>

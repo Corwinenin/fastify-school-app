@@ -1,19 +1,92 @@
-<% layout("../layouts/index", { header: it.course.title }) %>
-<div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-  <dl>
-    <div class="mb-3 flex flex-wrap gap-2">
-      <dt class="text-gray-500">Название</dt>
-      <dd><%= it.course.title %></dd>
+<% layout("../layouts/index", { header: it.course.title, section: "courses" }) %>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card self-start">
+    <dl class="space-y-5">
+      <div>
+        <dt class="text-sm text-muted">Название</dt>
+        <dd class="mt-1 font-medium"><%= it.course.title %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted">Описание</dt>
+        <dd class="mt-1 text-muted"><%= it.course.description %></dd>
+      </div>
+    </dl>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <a class="btn btn-ghost" href="<%= it.route('editCourse', { id: it.course.id }) %>">Редактировать</a>
+      <form action="<%= it.route('course', { id: it.course.id }) %>?_method=DELETE" method="post">
+        <button class="btn btn-danger-soft" type="submit">Удалить</button>
+      </form>
     </div>
-    <div class="mb-4 flex flex-wrap gap-2">
-      <dt class="text-gray-500">Описание</dt>
-      <dd><%= it.course.description %></dd>
+  </section>
+
+  <section class="card overflow-hidden p-0 lg:col-span-2">
+    <div class="px-6 py-5">
+      <h2 class="text-lg font-semibold">Записавшиеся <span class="text-muted"><%= it.enrollments.length %></span></h2>
     </div>
-  </dl>
-  <div class="flex flex-wrap items-center gap-2">
-    <a class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" href="<%= it.route('editCourse', { id: it.course.id }) %>">Редактировать</a>
-    <form action="<%= it.route('course', { id: it.course.id }) %>?_method=DELETE" method="post">
-      <input class="cursor-pointer rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700" type="submit" value="Удалить">
-    </form>
-  </div>
+
+    <% if (it.enrollments.length === 0) { %>
+    <p class="border-t border-line px-6 py-8 text-center text-muted">На курс пока никто не записан</p>
+    <% } else { %>
+    <table class="w-full">
+      <thead>
+        <tr>
+          <th class="th">Имя</th>
+          <th class="th">Емейл</th>
+          <th class="th">Дата записи</th>
+          <th class="th">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% it.enrollments.forEach((enrollment) => { %>
+        <tr>
+          <td class="td">
+            <div class="flex items-center gap-3">
+              <span class="avatar"><%= enrollment.name.charAt(0).toUpperCase() %></span>
+              <span class="font-medium"><%= enrollment.name %></span>
+            </div>
+          </td>
+          <td class="td text-muted"><%= enrollment.email %></td>
+          <td class="td text-muted"><%= enrollment.enrolled_on %></td>
+          <td class="td">
+            <form action="<%= it.route('enrollment', { id: it.course.id, enrollmentId: enrollment.id }) %>?_method=DELETE" method="post">
+              <button class="btn btn-danger-soft btn-sm" type="submit" aria-label="Отменить запись: <%= enrollment.name %>">Отменить запись</button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+
+    <div class="border-t border-line px-6 py-5">
+      <% if (it.availableUsers.length === 0 && !it.query) { %>
+      <p class="text-muted">Все пользователи уже записаны</p>
+      <% } else { %>
+      <form class="flex flex-col gap-3 sm:flex-row sm:items-end" action="<%= it.route('course', { id: it.course.id }) %>" method="get">
+        <div class="flex-1">
+          <label class="label" for="q">Поиск пользователя</label>
+          <input class="field" id="q" name="q" placeholder="Имя или емейл" value="<%= it.query %>">
+        </div>
+        <button class="btn btn-ghost" type="submit">Найти</button>
+      </form>
+
+      <% if (it.availableUsers.length === 0) { %>
+      <p class="mt-4 text-muted">Никто не найден по запросу</p>
+      <% } else { %>
+      <form class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" action="<%= it.route('enrollments', { id: it.course.id }) %>" method="post">
+        <div class="flex-1">
+          <label class="label" for="userId">Пользователь</label>
+          <select class="field" id="userId" name="userId">
+            <option value="">Выберите пользователя</option>
+            <% it.availableUsers.forEach((user) => { %>
+            <option value="<%= user.id %>"><%= user.name %> (<%= user.email %>)</option>
+            <% }) %>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Записаться</button>
+      </form>
+      <% } %>
+      <% } %>
+    </div>
+  </section>
 </div>

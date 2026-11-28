@@ -1,0 +1,19 @@
+<% layout("../layouts/index", { header: it.teacher.name, section: "teachers" }) %>
+<section class="card max-w-2xl">
+  <dl class="space-y-5">
+    <div>
+      <dt class="text-sm text-muted">Имя</dt>
+      <dd class="mt-1 font-medium"><%= it.teacher.name %></dd>
+    </div>
+    <div>
+      <dt class="text-sm text-muted">Емейл</dt>
+      <dd class="mt-1 text-muted"><%= it.teacher.email %></dd>
+    </div>
+  </dl>
+  <div class="mt-6 flex flex-wrap gap-2">
+    <a class="btn btn-ghost" href="<%= it.route('editTeacher', { id: it.teacher.id }) %>">Редактировать</a>
+    <form action="<%= it.route('teacher', { id: it.teacher.id }) %>?_method=DELETE" method="post">
+      <button class="btn btn-danger-soft" type="submit">Удалить</button>
+    </form>
+  </div>
+</section>

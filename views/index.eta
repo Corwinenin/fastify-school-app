@@ -1,1 +1,1 @@
-<% layout("./layouts/index", { header: "Привет Хекслет!" }) %>
+<% layout("./layouts/index", { header: "Привет Хекслет!", section: "home" }) %>

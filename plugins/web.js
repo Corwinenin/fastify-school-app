@@ -49,8 +49,12 @@ export default fp(async (fastify) => {
   });
 
   await fastify.register(fastifyCookie);
+  // Путь задан явно: без него браузер выставляет cookie по адресу ответа, и при
+  // вложенных маршрутах в браузере оказываются две cookie session. Сервер читает
+  // старую, поэтому флеш-сообщения не сбрасываются и повторяются.
   await fastify.register(fastifySession, {
     secret: "a secret with minimum length of 32 characters",
+    cookie: { path: "/" },
   });
 
   await fastify.register(flash);

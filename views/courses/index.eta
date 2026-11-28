@@ -1,44 +1,46 @@
-<% layout("../layouts/index", { header: "Список курсов" }) %>
-<a class="inline-block rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" href="<%= it.route('newCourse') %>">Новый курс</a>
-
-<div class="mt-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-  <form action="<%= it.route('courses') %>" method="get">
-    <div class="flex flex-wrap items-end gap-4">
-      <div class="flex-1">
-        <label class="mb-1 block text-sm font-medium" for="filterTitle">Название курса</label>
-        <input class="w-full rounded border border-gray-300 px-3 py-2" id="filterTitle" name="title">
-      </div>
-      <input class="cursor-pointer rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" type="submit" value="Поиск">
-    </div>
+<% layout("../layouts/index", { header: "Курсы", section: "courses" }) %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <form class="w-full sm:w-80" action="<%= it.route('courses') %>" method="get">
+    <input class="field" name="title" placeholder="Найти курс" value="<%= it.title %>">
   </form>
+  <a class="btn btn-primary" href="<%= it.route('newCourse') %>">Новый курс</a>
 </div>
 
-<div class="mt-8 overflow-x-auto">
-  <table class="w-full border-collapse bg-white text-left">
+<div class="card overflow-hidden p-0">
+  <table class="w-full">
     <thead>
-      <tr class="border-b border-gray-200">
-        <th class="px-4 py-2 font-semibold">Идентификатор</th>
-        <th class="px-4 py-2 font-semibold">Название</th>
-        <th class="px-4 py-2 font-semibold">Действия</th>
+      <tr>
+        <th class="th">Курс</th>
+        <th class="th">Действия</th>
       </tr>
     </thead>
     <tbody>
       <% it.courses.forEach((course) => { %>
-      <tr class="border-b border-gray-100 odd:bg-gray-50">
-        <td class="px-4 py-2"><%= course.id %></td>
-        <td class="px-4 py-2">
-          <a class="text-blue-600 hover:underline" href="<%= it.route('course', { id: course.id }) %>"><%= course.title %></a>
+      <tr>
+        <td class="td">
+          <div class="flex items-center gap-4">
+            <span class="avatar"><%= course.title.charAt(0).toUpperCase() %></span>
+            <div>
+              <a class="font-medium hover:text-accent" href="<%= it.route('course', { id: course.id }) %>"><%= course.title %></a>
+              <p class="text-sm text-muted">Записано: <%= course.enrollments_count %></p>
+            </div>
+          </div>
         </td>
-        <td class="px-4 py-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <a class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700" href="<%= it.route('editCourse', { id: course.id }) %>">Редактировать</a>
+        <td class="td">
+          <div class="flex flex-wrap gap-2">
+            <a class="btn btn-ghost btn-sm" href="<%= it.route('editCourse', { id: course.id }) %>">Редактировать</a>
             <form action="<%= it.route('course', { id: course.id }) %>?_method=DELETE" method="post">
-              <input class="cursor-pointer rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700" type="submit" value="Удалить">
+              <button class="btn btn-danger-soft btn-sm" type="submit">Удалить</button>
             </form>
           </div>
         </td>
       </tr>
       <% }) %>
+      <% if (it.courses.length === 0) { %>
+      <tr>
+        <td class="td text-center text-muted" colspan="2">Курсов пока нет</td>
+      </tr>
+      <% } %>
     </tbody>
   </table>
 </div>

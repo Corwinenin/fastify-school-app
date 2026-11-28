@@ -1,0 +1,21 @@
+<% layout("../layouts/index", { header: "Удаление пользователя", section: "users" }) %>
+<section class="card max-w-xl space-y-6">
+  <div>
+    <p class="text-lg font-medium">Удалить пользователя?</p>
+    <p class="mt-1 text-muted"><%= it.user.name %> · <%= it.user.email %></p>
+  </div>
+
+  <% if (it.enrollmentsCount > 0) { %>
+  <p class="flash flash-warning mt-0">Нельзя удалить пользователя, который записан на курсы. Записей: <%= it.enrollmentsCount %></p>
+  <div>
+    <a class="btn btn-ghost" href="<%= it.route('user', { id: it.user.id }) %>">Назад</a>
+  </div>
+  <% } else { %>
+  <div class="flex flex-wrap gap-3">
+    <form action="<%= it.route('user', { id: it.user.id }) %>?_method=DELETE" method="post">
+      <button class="btn btn-danger" type="submit">Подтвердить удаление</button>
+    </form>
+    <a class="btn btn-ghost" href="<%= it.route('users') %>">Отмена</a>
+  </div>
+  <% } %>
+</section>
