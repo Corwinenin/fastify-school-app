@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { build as buildAssets } from "vite";
 import helper from "fastify-cli/helper.js";
 
 const password = randomUUID();
@@ -45,6 +46,12 @@ const pageWith = (url, res) =>
 // `main.css` оказывается на месте, а классов из шаблонов в нём нет, и страница
 // приходит без оформления.
 describe("assets", () => {
+  // dist не коммитится, поэтому собираем его перед проверкой, а не полагаемся на
+  // то, что `make build` уже выполнен.
+  beforeAll(async () => {
+    await buildAssets({ logLevel: "silent" });
+  }, 60_000);
+
   it("отдаёт собранный css с классами из шаблонов", async () => {
     const res = await app.inject({ method: "GET", url: "/assets/main.css" });
 
