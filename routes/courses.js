@@ -33,7 +33,9 @@ export default async (app, _opts) => {
   });
 
   // Форма создания нового курса
-  app.get("/courses/new", { name: "newCourse" }, (_req, res) => res.view("courses/new"));
+  app.get("/courses/new", { name: "newCourse" }, (_req, res) =>
+    res.view("courses/new", { flash: res.flash() }),
+  );
 
   // Просмотр конкретного курса
   app.get("/courses/:id", { name: "course" }, async (req, res) => {
