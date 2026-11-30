@@ -5,3 +5,12 @@ rules:
     default-days: 7
   missing-timeout:
     default-minutes: 15
+
+# Принятые исключения. Каждое действует только для своего файла и правила и
+# истекает в указанную дату: после неё находка возвращается, а expired-ignore
+# требует пересмотра.
+ignores:
+  - rule: dangerous-triggers
+    file: .github/workflows/opencode.yml
+    reason: "issue_comment нужен, чтобы запускать OpenCode командой /oc в комментарии. Job стартует только для author_association OWNER, MEMBER или COLLABORATOR, action проверяет право write у автора, права токена минимальны, SHARE=false, concurrency на задачу, timeout 30 минут."
+    expires: "2027-02-28"

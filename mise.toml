@@ -4,7 +4,7 @@
 [tools]
 betterleaks = "latest"
 hk = "2"
-jactionlint = "latest"
+jactionlint = "2.6.0"
 lychee = "latest"
 node = "26"
 "npm:@commitlint/cli" = "latest"

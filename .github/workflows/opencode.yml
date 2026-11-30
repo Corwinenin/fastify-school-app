@@ -1,0 +1,49 @@
+name: OpenCode
+
+# Запуск OpenCode командой /oc или /opencode в комментарии. Агент стартует только
+# для соавторов репозитория, а action дополнительно требует право write у автора.
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  opencode:
+    name: OpenCode
+    if: >-
+      ${{
+        (github.event.comment.author_association == 'OWNER' ||
+         github.event.comment.author_association == 'MEMBER' ||
+         github.event.comment.author_association == 'COLLABORATOR') &&
+        (contains(github.event.comment.body, '/oc') || contains(github.event.comment.body, '/opencode'))
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Одна задача, один запуск: новые комментарии ждут в очереди, текущий не прерывается.
+    concurrency:
+      group: opencode-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # Нужен для обмена OIDC-токена на токен GitHub App OpenCode.
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run OpenCode
+        uses: anomalyco/opencode/github@f4e363c8295fa90a03dddc451882fffe8fbce357 # v1.19.6
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          # Установщик без версии берёт последний релиз npm, а в CLI 2.x команды github нет.
+          VERSION: "1.19.6"
+          # Без SHARE=false публичный репозиторий получает публичную ссылку на сессию.
+          SHARE: "false"
+        with:
+          model: opencode/claude-haiku-5-5

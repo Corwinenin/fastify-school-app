@@ -35,3 +35,6 @@ updates:
       github-actions-major:
         patterns: ["*"]
         update-types: ["major"]
+    ignore:
+      # OpenCode запускает агента с секретами: обновляем вручную после проверки.
+      - dependency-name: "anomalyco/opencode"
