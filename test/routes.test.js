@@ -147,6 +147,15 @@ describe("courses", () => {
 
     expect(res.statusCode).toBe(404);
   });
+
+  it("выводит flash-сообщение из сессии на форме нового курса", async () => {
+    await enroll(1, 1);
+    const res = await app.inject({ method: "DELETE", url: "/courses/1" });
+
+    const page = await pageWith("/courses/new", res);
+    expect(page.statusCode).toBe(200);
+    expect(page.payload).toContain("Нельзя удалить курс, на котором есть записавшиеся");
+  });
 });
 
 describe("enrollments", () => {
