@@ -47,7 +47,8 @@ jobs:
             Еженедельный аудит TODO и FIXME в репозитории.
             Ничего не меняй: не редактируй файлы, не создавай ветки, коммиты и pull request.
 
-            1. Найди TODO и FIXME в отслеживаемых файлах: git grep -nE "TODO|FIXME" -- . ':!pnpm-lock.yaml'.
+            1. Найди TODO и FIXME в отслеживаемых файлах: git grep -nE "TODO|FIXME" -- . ':!pnpm-lock.yaml' ':!.github/workflows/todo-audit.yml'.
+               Файл todo-audit.yml исключён: в его инструкциях эти слова есть, а не в коде.
             2. Найди открытый issue с заголовком «Еженедельный аудит TODO/FIXME»:
                gh issue list --state open --search "Еженедельный аудит TODO/FIXME in:title".
                Если такого issue нет, создай его. Дубли не создавай.
